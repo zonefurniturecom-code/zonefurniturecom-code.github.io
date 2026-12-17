@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تكعيب الخشب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f0;--card:#fff;--ink:#1c2620;--mute:#647068;--line:#d9dfd8;--pine:#2c5a44;--crayon:#f0b90b;--onpine:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2621;--ink:#eef2ee;--mute:#9aa79f;--line:#2f3b34;--pine:#4c8c6c}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2621;--ink:#eef2ee;--mute:#9aa79f;--line:#2f3b34;--pine:#4c8c6c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",Tahoma,system-ui,sans-serif;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;font-weight:800;margin:4px 0 12px}
+.tabs{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font:600 15px inherit;font-family:inherit;padding:9px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink)}
+.total{background:var(--pine);color:var(--onpine);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.total small{opacity:.8;font-size:14px}
+.big{font-size:46px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{font-size:20px;font-weight:600;margin-inline-start:6px}
+.sub{display:flex;gap:18px;margin-top:8px;font-size:14px;flex-wrap:wrap}
+.sub b{border-bottom:3px solid var(--crayon);font-variant-numeric:tabular-nums}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600}
+input,select{width:100%;font:600 17px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:3px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--crayon);outline-offset:1px}
+.row{border-top:1px dashed var(--line);padding:12px 0}
+.row:first-child{border-top:0;padding-top:0}
+.r4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.vol{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.del{border:0;background:none;color:#c0392b;font:600 14px inherit;font-family:inherit;cursor:pointer;padding:6px}
+.add{width:100%;border:2px dashed var(--pine);background:none;color:var(--pine);font:800 16px inherit;font-family:inherit;padding:12px;border-radius:12px;cursor:pointer;margin-bottom:12px}
+.price{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800;font-size:18px}
+.reset{background:none;border:0;color:var(--mute);font:600 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;display:block;margin:6px auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>تكعيب الخشب</h1>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-sawn" aria-selected="true">خشب مقطوع</button>
+  <button role="tab" id="t-round" aria-selected="false">جذوع مدورة</button>
+</div>
+
+<section class="total" aria-live="polite">
+  <small>إجمالي الحجم</small>
+  <div class="big"><b id="tv">0.000</b><span>م³</span></div>
+  <div class="sub"><div>عدد القطع: <b id="tc">0</b></div><div id="tf-wrap">بالقدم المكعب: <b id="tf">0</b></div></div>
+</section>
+
+<div class="box">
+  <div class="grid" id="units-sawn">
+    <label>وحدة السمك والعرض<select id="u-sec"><option value="1">سم</option><option value="0.1">مم</option><option value="2.54">بوصة</option></select></label>
+    <label>وحدة الطول<select id="u-len"><option value="1">متر</option><option value="0.01">سم</option><option value="0.3048">قدم</option></select></label>
+  </div>
+  <div class="grid" id="units-round" hidden>
+    <label>القياس المُدخل<select id="u-mode"><option value="d">القطر</option><option value="g">المحيط</option></select></label>
+    <label>وحدة الطول<select id="u-len2"><option value="1">متر</option><option value="0.01">سم</option><option value="0.3048">قدم</option></select></label>
+  </div>
+</div>
+
+<div class="box" id="rows"></div>
+<button class="add" id="add">+ إضافة مقاس</button>
+
+<div class="box">
+  <label>سعر المتر المكعب (اختياري)<input id="ppm" type="number" inputmode="decimal" placeholder="0"></label>
+  <div class="price"><span>إجمالي السعر</span><span id="tp">0</span></div>
+</div>
+<button class="reset" id="reset">مسح كل المقاسات</button>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const S={sawn:[{a:'',b:'',l:'',n:'1'}],round:[{a:'',b:'',l:'',n:'1'}]};
+let mode='sawn';
+try{const s=JSON.parse(localStorage.getItem('woodcube')||'null');if(s&&s.sawn&&s.round){S.sawn=s.sawn;S.round=s.round;$('ppm').value=s.ppm||''}}catch(e){}
+function save(){try{localStorage.setItem('woodcube',JSON.stringify({sawn:S.sawn,round:S.round,ppm:$('ppm').value}))}catch(e){}}
+const num=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)&&v>0?v:0};
+function vol(r){
+  if(mode==='sawn'){
+    const k=num($('u-sec').value),L=num($('u-len').value);
+    return num(r.a)*k*num(r.b)*k/10000*num(r.l)*L*num(r.n);
+  }
+  let d=num(r.a);if($('u-mode').value==='g')d=d/Math.PI;
+  const dm=d/100;
+  return Math.PI*dm*dm/4*num(r.l)*num($('u-len2').value)*num(r.n);
+}
+const f3=v=>v.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+function render(){
+  const rows=S[mode];
+  $('rows').innerHTML=rows.map((r,i)=>`
+  <div class="row" data-i="${i}">
+    <div class="r4">
+      ${mode==='sawn'
+        ?`<label>السمك<input data-k="a" type="number" inputmode="decimal" value="${r.a}"></label>
+          <label>العرض<input data-k="b" type="number" inputmode="decimal" value="${r.b}"></label>`
+        :`<label>${$('u-mode').value==='g'?'المحيط (سم)':'القطر (سم)'}<input data-k="a" type="number" inputmode="decimal" value="${r.a}"></label>`}
+      <label>الطول<input data-k="l" type="number" inputmode="decimal" value="${r.l}"></label>
+      <label>العدد<input data-k="n" type="number" inputmode="numeric" value="${r.n}"></label>
+    </div>
+    <div class="rfoot"><span class="vol"><span data-v>0.000</span> م³</span>${rows.length>1?'<button class="del" data-del>حذف</button>':''}</div>
+  </div>`).join('');
+  update();
+}
+function update(){
+  let t=0,c=0;
+  S[mode].forEach((r,i)=>{
+    const v=vol(r);t+=v;c+=num(r.n)&&v?num(r.n):0;
+    const el=document.querySelector(`.row[data-i="${i}"] [data-v]`);if(el)el.textContent=f3(v);
+  });
+  $('tv').textContent=f3(t);
+  $('tc').textContent=c.toLocaleString('en-US');
+  $('tf').textContent=(t*35.3147).toLocaleString('en-US',{maximumFractionDigits:1});
+  $('tp').textContent=(t*num($('ppm').value)).toLocaleString('en-US',{maximumFractionDigits:2});
+  save();
+}
+$('rows').addEventListener('input',e=>{
+  const row=e.target.closest('.row');if(!row||!e.target.dataset.k)return;
+  S[mode][+row.dataset.i][e.target.dataset.k]=e.target.value;update();
+});
+$('rows').addEventListener('click',e=>{
+  if(e.target.dataset.del!==undefined){S[mode].splice(+e.target.closest('.row').dataset.i,1);render()}
+});
+$('add').onclick=()=>{S[mode].push({a:'',b:'',l:'',n:'1'});render();const r=document.querySelectorAll('.row');r[r.length-1].querySelector('input').focus()};
+$('reset').onclick=()=>{S[mode]=[{a:'',b:'',l:'',n:'1'}];render()};
+['u-sec','u-len','u-len2'].forEach(id=>$(id).onchange=update);
+$('u-mode').onchange=render;
+$('ppm').oninput=update;
+function setMode(m){
+  mode=m;
+  $('t-sawn').setAttribute('aria-selected',m==='sawn');$('t-round').setAttribute('aria-selected',m==='round');
+  $('units-sawn').hidden=m!=='sawn';$('units-round').hidden=m!=='round';
+  render();
+}
+$('t-sawn').onclick=()=>setMode('sawn');$('t-round').onclick=()=>setMode('round');
+render();
+</script>
+</body>
+</html>
